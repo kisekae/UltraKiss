@@ -103,7 +103,7 @@ console.log = function() {
 };
 
 // Timestamp our console log file.
-console.log("UltraKiss websocket client.js released July 1, 2026") ;  
+console.log("UltraKiss websocket client.js released December 6, 2026") ;  
 const now = new Date() ;
 console.log(now) ;
 
@@ -121,7 +121,9 @@ if (navigator.userAgentData) {
 } else {
   console.log("UserAgentData API not supported. Fall back to string parsing.");
 }
-     
+
+console.log("Pointer Events supported:", "PointerEvent" in window);
+
 function getBrowserName() {
   const ua = navigator.userAgent;
   if (ua.includes("Firefox")) return "Mozilla Firefox";
@@ -388,6 +390,8 @@ ws.onopen = function(event) {
         ws.send("screen " + canvas.width + " " + canvas.height);
         ws.send("browser " + getBrowserName()) ;
         ws.send("device " + getDeviceType()) ;
+        // Uncomment to debug server messages
+//      ws.send("debug") ;
      }
     // Start the loop to report the screen rate to the server.
 //    measureScreenRate(); 
@@ -1049,7 +1053,7 @@ window.addEventListener('resize', resizeCanvas);
 // Initial connection attempt
 connectWebSocket();
 
-
+/*
 // Mouse events 
 canvas.addEventListener('mousemove', (event) => {
     // Get the mouse coordinates relative to the canvas
@@ -1094,6 +1098,292 @@ canvas.addEventListener('wheel', function(event) {
         ws.send("mousewheel" +" "+deltaX+" "+deltaY+" "+deltaMode+" "+ctrlKey) ;
     }
 });
+*/
+
+/*
+ * Required existing variables:
+ *
+ * const canvas = document.getElementById("canvas");
+ * const ws = your existing WebSocket instance;
+ */
+
+let activePointerId = null;
+let activePointerType = null;
+let activePointerButtons = 0;
+/*
+ * Canvas settings applied through JavaScript
+ */
+
+Object.assign(canvas.style, {
+    touchAction: "none",
+    userSelect: "none",
+    webkitUserSelect: "none",
+    webkitTouchCallout: "none",
+    webkitTapHighlightColor: "transparent"
+});
+
+/*
+ * Prevent the browser context menu on right-click or long press.
+ */
+
+canvas.addEventListener("contextmenu", function (event) {
+    event.preventDefault();
+});
+
+/*
+ * WebSocket helper
+ */
+
+function sendMessage(message) {
+    if (ws && ws.readyState === WebSocket.OPEN) {
+// Uncomment for debug
+// console.log("sendMessage = " + message);  
+        ws.send(message);
+    }
+}
+
+/*
+ * Common coordinate system
+ *
+ * These are displayed canvas coordinates:
+ *
+ *     clientX - rect.left
+ *     clientY - rect.top
+ *
+ * Do not multiply by canvas.width / rect.width unless
+ * the Java application expects internal bitmap coordinates.
+ */
+
+function getCanvasCoordinates(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+
+    return {
+        x: Math.round(clientX - rect.left),
+        y: Math.round(clientY - rect.top)
+    };
+}
+
+/*
+ * Send a mouse-style event to the WebSocket.
+ */
+
+function sendPointerMessage(type, event, buttons) {
+    const { x, y } = getCanvasCoordinates(
+        event.clientX,
+        event.clientY
+    );
+
+    sendMessage(`${type} ${x} ${y} ${buttons}`);
+}
+
+function getDragButton(event) {
+    /*
+     * Touch and pen are always treated as the primary button.
+     */
+    if (event.pointerType !== "mouse") {
+        return 1;
+    }
+
+    /*
+     * Right button has priority if multiple buttons are held.
+     */
+    if ((event.buttons & 2) !== 0) {
+        return 2;
+    }
+
+    if ((event.buttons & 1) !== 0) {
+        return 1;
+    }
+
+    /*
+     * event.buttons can occasionally be zero during a captured
+     * pointer event, so preserve the button recorded on pointerdown.
+     */
+    return activePointerButtons;
+}
+
+/*
+ * Pointer pressed
+ *
+ * Pointer Events handle:
+ *
+ *     mouse     -> desktop mouse
+ *     touch     -> iPad and other touch devices
+ *     pen       -> stylus devices
+ */
+
+canvas.addEventListener(
+    "pointerdown",
+    function (event) {
+        if (!event.isPrimary) {
+            return;
+        }
+
+        if (
+            event.pointerType !== "mouse" &&
+            activePointerId !== null
+        ) {
+            return;
+        }
+
+        event.preventDefault();
+
+        if (event.pointerType === "mouse") {
+            if (event.button === 0) {
+                activePointerButtons = 1;
+            } else if (event.button === 2) {
+                activePointerButtons = 2;
+            } else {
+                activePointerButtons = 0;
+            }
+        } else {
+            activePointerId = event.pointerId;
+            activePointerType = event.pointerType;
+            activePointerButtons = 1;
+        }
+
+        if (canvas.setPointerCapture) {
+            canvas.setPointerCapture(event.pointerId);
+        }
+
+        const button = event.pointerType === "mouse"
+            ? activePointerButtons
+            : 1;
+
+        if (button === 1 || button === 2) {
+            sendPointerMessage("mousedown", event, button);
+        }
+    },
+    { passive: false }
+);
+
+/*
+ * Pointer moved
+ */
+
+canvas.addEventListener(
+    "pointermove",
+    function (event) {
+        if (!event.isPrimary) {
+            return;
+        }
+
+        if (
+            event.pointerType !== "mouse" &&
+            event.pointerId !== activePointerId
+        ) {
+            return;
+        }
+
+        event.preventDefault();
+
+        const buttons = getDragButton(event);
+
+        sendPointerMessage("mousemove", event, buttons);
+    },
+    { passive: false }
+);
+
+/*
+ * Pointer released or cancelled
+ */
+
+function finishPointer(event) {
+    if (!event.isPrimary) {
+        return;
+    }
+
+    if (
+        event.pointerType !== "mouse" &&
+        event.pointerId !== activePointerId
+    ) {
+        return;
+    }
+
+    event.preventDefault();
+
+    const button = event.pointerType === "mouse"
+        ? (
+            activePointerButtons === 1 ||
+            activePointerButtons === 2
+                ? activePointerButtons
+                : getDragButton(event)
+        )
+        : 1;
+
+    if (button === 1 || button === 2) {
+        sendPointerMessage("mouseup", event, button);
+    }
+
+    if (
+        canvas.releasePointerCapture &&
+        canvas.hasPointerCapture &&
+        canvas.hasPointerCapture(event.pointerId)
+    ) {
+        canvas.releasePointerCapture(event.pointerId);
+    }
+
+    activePointerId = null;
+    activePointerType = null;
+    activePointerButtons = 0;
+}
+
+canvas.addEventListener(
+    "pointerup",
+    finishPointer,
+    { passive: false }
+);
+
+canvas.addEventListener(
+    "pointercancel",
+    finishPointer,
+    { passive: false }
+);
+
+/*
+ * If pointer capture is lost unexpectedly, clear the active
+ * touch or pen state so the next gesture can start normally.
+ */
+
+canvas.addEventListener(
+    "lostpointercapture",
+    function (event) {
+        if (
+            activePointerId !== null &&
+            event.pointerId === activePointerId
+        ) {
+            activePointerId = null;
+            activePointerType = null;
+        }
+    }
+);
+
+
+/*
+ * Mouse wheel and trackpad scrolling
+ */
+
+canvas.addEventListener(
+    "wheel",
+    function (event) {
+        event.preventDefault();
+
+        const deltaX = Math.round(event.deltaX);
+        const deltaY = Math.round(event.deltaY);
+        const deltaMode = event.deltaMode;
+        const ctrlKey = event.ctrlKey ? 1 : 0;
+
+        sendMessage(
+            `mousewheel ${deltaX} ${deltaY} ${deltaMode} ${ctrlKey}`
+        );
+    },
+    { passive: false }
+);
+
+
+/*
+ * Key processing
+ */
 
 document.addEventListener('keydown', function(event) {
     if (ws.readyState === WebSocket.OPEN) {
@@ -1118,11 +1408,9 @@ document.addEventListener('keyup', function(event) {
     }
 });
 
-document.addEventListener('contextmenu', function(event) {
-    event.preventDefault(); // Prevents the default right-click context menu
-});
 
-/* 
+
+/*
  * Cursor control - cursorStyle as string
  * 
  * auto        move           no-drop      col-resize
