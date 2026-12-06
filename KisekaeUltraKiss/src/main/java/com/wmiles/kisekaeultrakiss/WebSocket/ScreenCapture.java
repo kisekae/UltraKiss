@@ -81,6 +81,11 @@ public class ScreenCapture
    public static void mouseUp(int X, int Y, int button) throws AWTException, IOException 
    {
       if (robot == null) robot = new Robot() ;
+      /*
+       * This ensures a touch click releases at the
+       * coordinates received from the iPad.
+       */
+      robot.mouseMove(X, Y);      
       if (button == 1) robot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK);
       if (button == 2) robot.mouseRelease(InputEvent.BUTTON2_DOWN_MASK);
       if (button == 3) robot.mouseRelease(InputEvent.BUTTON3_DOWN_MASK);
@@ -89,6 +94,11 @@ public class ScreenCapture
    public static void mouseDown(int X, int Y, int button) throws AWTException, IOException 
    {
       if (robot == null) robot = new Robot() ;
+      /*
+       * This ensures a touch click presses at the
+       * coordinates received from the iPad.
+       */
+      robot.mouseMove(X, Y);
       if (button == 1) robot.mousePress(InputEvent.BUTTON1_DOWN_MASK);
       if (button == 2) robot.mousePress(InputEvent.BUTTON2_DOWN_MASK);
       if (button == 3) robot.mousePress(InputEvent.BUTTON3_DOWN_MASK);

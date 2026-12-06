@@ -56,6 +56,8 @@ import org.eclipse.jetty.server.SslConnectionFactory;
 import org.eclipse.jetty.server.handler.ContextHandler;
 import org.eclipse.jetty.util.ssl.SslContextFactory;
 import org.eclipse.jetty.websocket.server.WebSocketUpgradeHandler;
+import org.eclipse.jetty.websocket.core.WebSocketComponents;
+import org.eclipse.jetty.websocket.core.server.WebSocketServerComponents;
 
 /**
  *
@@ -130,6 +132,7 @@ public class JettyServer extends Thread
          }         
 
          // Create a ContextHandler with the given context path.
+/*
          ContextHandler contextHandler = new ContextHandler("/");
          System.out.println("JettyServer new contextHandler created") ;
          server.setHandler(contextHandler);
@@ -149,6 +152,35 @@ public class JettyServer extends Thread
          // Starting the Server will start the ContextHandler and the WebSocketUpgradeHandler,
          // which would run the configuration of the ServerWebSocketContainer.
          server.start();  
+*/
+
+         // Implemented without compression for IPAD
+
+         ContextHandler contextHandler = new ContextHandler("/");
+         System.out.println("JettyServer new contextHandler created") ;
+         server.setHandler(contextHandler);
+
+         WebSocketUpgradeHandler webSocketHandler =
+             WebSocketUpgradeHandler.from(server, contextHandler, container ->
+             {
+                 WebSocketComponents components =
+                     WebSocketServerComponents.getWebSocketComponents(contextHandler);
+
+                 // remove compression for IPAD
+                 components.getExtensionRegistry()
+                           .unregister("permessage-deflate");
+
+                 // Configure the ServerWebSocketContainer.
+                 container.setMaxTextMessageSize(128 * 1024);
+
+                 // Map a request URI to a WebSocket endpoint.
+                 container.addMapping(endpoint, (rq, rs, cb) -> wsendpoint);
+             });
+
+         contextHandler.setHandler(webSocketHandler);
+         System.out.println("JettyServer new webSocketHandler created for endpoint \"" + endpoint + "\"") ;
+         server.start();
+
          String s = server.getServerInfo() ;
          System.out.println("JettyServer server started, " + s) ;
       } 

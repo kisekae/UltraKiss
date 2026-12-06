@@ -121,6 +121,7 @@ public class JettyWebSocketEndpoint
    private boolean socketBusy = false ;        // Set true if file transfer to client
    private boolean bufferBusy = false ;        // Set true if partial buffer is sent
    private boolean audioIsPlaying = false ;    // Set true audio sent and no stop
+   private boolean debug = false ;             // Set true if websocket debug
    private String clientlogfile = null ;       // Client log file name
    
    /*
@@ -152,10 +153,12 @@ public class JettyWebSocketEndpoint
    {
      	if (session == null) return ;
 		time = System.currentTimeMillis() - createtime ;
+
+      if (message.startsWith("debug")) debug = true ;
       
-      if (!(message.startsWith("mouse") || message.contains("cursor") || message.startsWith("refresh")))
+      if (debug || !(message.startsWith("mouse") || message.contains("cursor") || message.startsWith("refresh")))
       {
-         if (OptionsDialog.getDebugWebSocket() 
+         if (debug || OptionsDialog.getDebugWebSocket() 
                  || message.startsWith("file") || message.startsWith("audio")
                  || message.startsWith("close") || message.startsWith("screen")
                  || message.startsWith("retransmit") || message.startsWith("notify"))
@@ -781,7 +784,7 @@ public class JettyWebSocketEndpoint
          }
          
          socketBusy = true ;
-         if (!(message.startsWith("mouse") || message.startsWith("cursor")))
+         if (debug || !(message.startsWith("mouse") || message.startsWith("cursor")))
             System.out.println("[" + time + "] "+"Message send: " + message);
          session.sendText(message, new Callback() {
             @Override
@@ -1235,7 +1238,10 @@ public class JettyWebSocketEndpoint
                if (first || (time-lastfullscreen > 1000)) 
                   dirtyArea = new Rectangle(0,0,width,height) ;
                else
-                  dirtyArea = getDirtyRegion(previousImage, currentImage) ;
+               {
+                  try { dirtyArea = getDirtyRegion(previousImage, currentImage) ; }
+                  catch (Exception e) { dirtyArea = new Rectangle(0,0,width,height) ; }
+               }
                previousImage = currentImage ;
                
                // Draw any changed screen area.
@@ -1438,7 +1444,8 @@ public class JettyWebSocketEndpoint
                
                // If duration exceeds timeout value, show a warning prompt.
                
-               if (duration > timeout  && !audioIsPlaying && !WebSearchFrame.isActivated()) 
+               if ((duration > timeout && Kisekae.isWebsocketDialog()) ||
+                   (duration > timeout && !audioIsPlaying && !WebSearchFrame.isActivated())) 
                {
                   if (warningsent)
                   {
