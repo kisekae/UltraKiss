@@ -1,14 +1,16 @@
 # UltraKiss
 
+**UltraKiss 5.5** is now released. This release provides touch screen support for websocket systems that do not use a mouse.  UltraKiss now operates correctly with iPads.  For all corrections use the UltraKiss menu command **Help-Read Me-What's New**.  
 
-**UltraKiss 5.4** is now released. This release consolidate corrections since version 5.3.  For all corrections use the UltraKiss menu command **Help-Read Me-What's New**.  
-
-Unfinished work from UltraKiss 3.3 (2008) is now complete.  **UltraKiss is now end-of-life.**  Submit support issues on GitHub or from within UltraKiss using the menu command **Help-Bug Report**. 
-
-Online browser access to KISS sets is provided using the Jetty server implementation shown below.  Use the menu command **File-Open Portal**. This service will remain operational for the forseeable future.
+Online browser access to KISS sets is provided using the Jetty server implementation shown below.  Use the menu command **File-Open Portal**. This service will remain operational for the foreseeable future.
 
 ![UltraKiss Portal](https://github.com/kisekae/UltraKiss/blob/master/KisekaeUltraKiss/src/main/resources/Images/portal.png)
 
+Unfinished work from UltraKiss 3.3 (2008) is now complete.  **UltraKiss is now end-of-life.**  Submit support issues on GitHub or from within UltraKiss using the menu command **Help-Bug Report**. 
+
+**UltraKiss 5.4** consolidated corrections since version 5.3.  For all corrections use the UltraKiss menu command **Help-Read Me-What's New**.  
+
+**UltraKiss 5.3** provided corrects issues with the UltraKiss Portal and the Search feature. For all corrections use the UltraKiss menu command **Help-Read Me-What's New**.  
 
 **UltraKiss 5.2** provided improved DirectKiss compatibility and improved support for new UltraKiss components.  For all corrections use the UltraKiss menu command **Help-Read Me-What's New**.  
 
