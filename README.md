@@ -1,7 +1,7 @@
 # UltraKiss
 
 **UltraKiss 5.5** is now released. This release provides touch screen support for websocket systems that do not use a mouse.  UltraKiss now operates correctly with iPads.  For all corrections use the UltraKiss menu command **Help-Read Me-What's New**.  
-
+ 
 Online browser access to KISS sets is provided using the Jetty server implementation shown below.  Use the menu command **File-Open Portal**. This service will remain operational for the foreseeable future.
 
 ![UltraKiss Portal](https://github.com/kisekae/UltraKiss/blob/master/KisekaeUltraKiss/src/main/resources/Images/portal.png)

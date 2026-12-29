@@ -67,6 +67,7 @@ import javax.swing.text.* ;
 import javax.jnlp.* ;
 import java.beans.PropertyChangeListener ;
 import java.beans.PropertyChangeEvent ;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -176,6 +177,8 @@ final public class WebFrame extends KissFrame
       statusbar = new StatusBar(this) ;
       statusbar.setStatusBar(true) ;
       editor.setEditorKit(new WebHTMLEditor());
+      editor.putClientProperty(JEditorPane.HONOR_DISPLAY_PROPERTIES, Boolean.TRUE);
+      editor.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 14));
       editor.setContentType("text/html") ;
       editor.getDocument().putProperty("IgnoreCharsetDirective", Boolean.TRUE);
       editor.addPropertyChangeListener("page", this);
@@ -761,15 +764,16 @@ final public class WebFrame extends KissFrame
             Document doc = editor.getDocument();
             if (doc instanceof HTMLDocument) 
             { 
-               URL base = new URL(location) ; 
-               base = base.toURI().resolve(".").toURL() ;
+               URL base = new URL(new URL(location), ".") ;
                ((HTMLDocument) doc).setBase(base) ;
-            }            
+            }         
         		Kisekae.setCursor(this,Cursor.getPredefinedCursor(Cursor.DEFAULT_CURSOR)) ;
          }
          catch (Exception e) 
          { 
             PrintLn.println("WebFrame: back setText(" + location + ") exception is " + e.toString()) ;   
+            int lineNumber = e.getStackTrace()[0].getLineNumber();
+            PrintLn.println("Exception occurred at line: " + lineNumber);
             cachedContent = null ;
          }
       }
@@ -835,15 +839,16 @@ final public class WebFrame extends KissFrame
             Document doc = editor.getDocument();
             if (doc instanceof HTMLDocument) 
             { 
-               URL base = new URL(location) ; 
-               base = base.toURI().resolve(".").toURL() ;
+               URL base = new URL(new URL(location), ".") ;
                ((HTMLDocument) doc).setBase(base) ;
-            }            
+            }           
         		Kisekae.setCursor(this,Cursor.getPredefinedCursor(Cursor.DEFAULT_CURSOR)) ;
          }
          catch (Exception e) 
          { 
             PrintLn.println("WebFrame: forward setText(" + location + ") exception is " + e.toString()) ;   
+            int lineNumber = e.getStackTrace()[0].getLineNumber();
+            PrintLn.println("Exception occurred at line: " + lineNumber);
             cachedContent = null ;
          }
       }
@@ -981,15 +986,16 @@ final public class WebFrame extends KissFrame
             Document doc = editor.getDocument();
             if (doc instanceof HTMLDocument) 
             { 
-               URL base = new URL(location) ; 
-               base = base.toURI().resolve(".").toURL() ;
+               URL base = new URL(new URL(location), ".") ;
                ((HTMLDocument) doc).setBase(base) ;
-            }            
+            }         
             Kisekae.setCursor(this,Cursor.getPredefinedCursor(Cursor.DEFAULT_CURSOR)) ;
          }
          catch (Exception e) 
          { 
             PrintLn.println("WebFrame: refresh setText(" + location + ") exception is " + e.toString()) ;   
+            int lineNumber = e.getStackTrace()[0].getLineNumber();
+            PrintLn.println("Exception occurred at line: " + lineNumber);
             cachedContent = null ;
          }
       }
@@ -1611,13 +1617,15 @@ final public class WebFrame extends KissFrame
             Document doc = editor.getDocument();
             if (doc instanceof HTMLDocument) 
             { 
-               URL base = url.toURI().resolve(".").toURL() ;
+               URL base = new URL(url, ".") ;
                ((HTMLDocument) doc).setBase(base) ;
             }
          }
          catch (Exception e1) 
          { 
             PrintLn.println("WebFrame: editor setText() exception is " + e1.toString()) ;   
+            int lineNumber = e1.getStackTrace()[0].getLineNumber();
+            PrintLn.println("Exception occurred at line: " + lineNumber);
          }        
       }
       
@@ -2007,15 +2015,16 @@ final public class WebFrame extends KissFrame
                   Document doc = editor.getDocument();
                   if (doc instanceof HTMLDocument) 
                   { 
-                     URL base = new URL(urlname) ; 
-                     base = base.toURI().resolve(".").toURL() ;
+                     URL base = new URL(new URL(urlname), ".") ;
                      ((HTMLDocument) doc).setBase(base) ;
-                  }            
+                  }
               		Kisekae.setCursor(this,Cursor.getPredefinedCursor(Cursor.DEFAULT_CURSOR)) ;
                }
                catch (Exception e) 
                { 
                   PrintLn.println("WebFrame: hyperlink setText(" + urlname + ") exception is " + e.toString()) ;   
+                  int lineNumber = e.getStackTrace()[0].getLineNumber();
+                  PrintLn.println("Exception occurred at line: " + lineNumber);
                   cachedContent = null ;
                }
             }
@@ -2276,7 +2285,7 @@ final public class WebFrame extends KissFrame
                editor.setPage(location) ;  // required for Japanese SJIS encoding
                return ;
             }
-
+    
             // Synchronous loading 
             URL url = new URL(location);
             // Opens stream synchronously
@@ -2317,7 +2326,7 @@ final public class WebFrame extends KissFrame
                      PrintLn.println("WebFrame: WebConnect setPage " + location + " Security Exception.") ;
                      e.printStackTrace() ;
                      JOptionPane.showMessageDialog(me,
-                        Kisekae.getCaptions().getString("InaccessibleSite") + "\n" + location ,
+                        Kisekae.getCaptions().getString("InaccessibleSite") + "\n" + location  + "\n" + e.getMessage(),
                         Kisekae.getCaptions().getString("SecurityException"),
                         JOptionPane.ERROR_MESSAGE) ;
                   }
@@ -2332,10 +2341,9 @@ final public class WebFrame extends KissFrame
                   
                   // Back off history if unable to recover from fault.
                   
-                  Vector v = getHistory() ;
-                  v.remove(location) ;
-                  setHistoryLocation(v.size() - 1) ;
-               } 
+                  back() ;
+                  if (pagecache != null) pagecache.clear() ;
+               }
             } ;
         		javax.swing.SwingUtilities.invokeLater(awt) ;            
          }

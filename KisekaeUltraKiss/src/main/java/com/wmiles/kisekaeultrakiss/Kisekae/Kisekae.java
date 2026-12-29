@@ -204,7 +204,7 @@ public class Kisekae extends Applet
 
       LogFile.start() ;
       builddate = Calendar.getInstance() ;
-      builddate.set(2026,12-1,06) ;
+      builddate.set(2026,12-1,29) ;
       
       // Restore the properties.
       

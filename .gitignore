@@ -3,3 +3,9 @@
 /dist/
 /KisekaeUltraKiss/target/
 /KisekaeUltraKissServlet/target/
+/KisekaeUltraKiss/WebSearch/
+/KisekaeUltraKiss/CareerPartnerData/
+/KisekaeUltraKissServlet/src/main/resources/static-root/IssueForm.html
+/KisekaeUltraKissServlet/src/main/resources/static-root/DisplayWebLog.php
+/KisekaeUltraKissServlet/src/main/resources/static-root/DisplayLogFile.php
+/KisekaeUltraKissServlet/src/main/resources/static-root/DownloadArchive.php

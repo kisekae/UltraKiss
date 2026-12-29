@@ -147,7 +147,7 @@ final class WebEditor extends JEditorPane
 
 // void setHosted(String s) { hosted = s ; }
    void setHosted(String s) { hosted = null ; }
-
+/*
    protected InputStream getStream(URL page) throws IOException
    {
       URLConnection c = page.openConnection() ;
@@ -160,7 +160,29 @@ final class WebEditor extends JEditorPane
       InputStream is = c.getInputStream();     
       return is ;
    }
+*/   
    
+   // Required for SJIS in Java 18+
+      @Override
+   protected InputStream getStream(URL page) throws IOException
+   {
+      URLConnection c = page.openConnection() ;
+      String contentType = c.getContentType() ;
+      int i = (contentType != null) ? contentType.indexOf("charset=") : -1 ;
+      
+      if (i > 0) {
+         encoding = contentType.substring(i) ;
+      } else if (page.toExternalForm().toLowerCase().contains("kiss-wkp.com")) {
+         encoding = "charset=" + java.nio.charset.Charset.forName("Shift_JIS").name() ;
+      } else {
+         encoding = "" ;
+      }
+      
+      setContentType(encoding.isEmpty() ? "text/html" : "text/html; " + encoding) ;
+      InputStream is = c.getInputStream() ;     
+      return is ;
+   }
+
    protected String getEncoding() { return encoding ; }
    
 }
