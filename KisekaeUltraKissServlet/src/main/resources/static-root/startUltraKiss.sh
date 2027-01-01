@@ -42,7 +42,7 @@
 #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 echo " "
-echo "This is startUltraKiss.sh script version 1.2 2026/02/25"
+echo "This is startUltraKiss.sh script version 1.3 2026/12/29"
 echo "The current date and time is $(date)"
 echo "Display argument (argument 1) is $1"
 echo "Port argument (argument 2) is $2"
@@ -107,7 +107,7 @@ else
 fi
 
 echo "Starting $Application on display $1"
-DISPLAY=:$1 java -Djava.io.tmpdir=/var/tmp -XX:MaxRAMPercentage=80 -jar $Application "" "" "" "" "" "" "$2" "$3" > server$2.log 2>&1 &
+DISPLAY=:$1 java -Djava.io.tmpdir=/var/tmp -Dcom.sun.security.enableAIAcaIssuers=true -XX:MaxRAMPercentage=80 -jar $Application "" "" "" "" "" "" "$2" "$3" > server$2.log 2>&1 &
 ULTRAKISS_PID=$!
 
 if ps -p $ULTRAKISS_PID > /dev/null
