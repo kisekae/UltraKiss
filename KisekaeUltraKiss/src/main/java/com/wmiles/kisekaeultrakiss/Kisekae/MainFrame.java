@@ -1276,7 +1276,7 @@ final public class MainFrame extends KissFrame
 
 					else if (selected == yes)
 					{
-						if (config.isChanged())
+						if (config != null && config.isChanged())
 						{
                      Object cid = config.getID() ;
                   	Vector pages = config.getPages() ;

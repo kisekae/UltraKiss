@@ -88,7 +88,7 @@ public class Kisekae extends Applet
    // Security variables
 
    private static String copyright = 
-      "Kisekae UltraKiss V5.5(c) 2002-2026 William Miles" ;
+      "Kisekae UltraKiss V5.5 update 1 (c) 2002-2027 William Miles" ;
    private static Object authorize = null ;        // Seigen module
    private static Calendar warningdate = null ;    // Secure warning
    private static Calendar expiredate = null ;     // Licence expire
@@ -204,7 +204,7 @@ public class Kisekae extends Applet
 
       LogFile.start() ;
       builddate = Calendar.getInstance() ;
-      builddate.set(2026,12-1,29) ;
+      builddate.set(2027,1-1,1) ;
       
       // Restore the properties.
       
